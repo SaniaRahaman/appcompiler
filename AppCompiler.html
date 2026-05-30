@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #05070f;
+    --surface: #0b0f1e;
+    --surface2: #111827;
+    --border: #1f2a40;
+    --border-active: #3b82f6;
+    --border-success: #22c55e;
+    --border-warn: #f59e0b;
+    --border-error: #ef4444;
+    --text: #e2e8f0;
+    --muted: #4b5563;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(90deg, #05070f 0%, #0a0f1f 100%);
+  }
+  .logo-icon { font-size: 26px; }
+  .logo-title { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #f8fafc; }
+  .logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-top: 2px; }
+  .logo-badge {
+    margin-left: auto; font-size: 10px; color: var(--muted); letter-spacing: 1px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 10px;
+  }
+
+  /* LAYOUT */
+  .main { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+
+  /* INPUT BOX */
+  .input-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px; margin-bottom: 24px;
+  }
+  .card-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; }
+  textarea {
+    width: 100%; background: #020617; border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; color: #94a3b8; font-size: 13px; font-family: var(--font-mono);
+    resize: none; outline: none; line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea:disabled { opacity: 0.5; }
+
+  .example-chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 12px; color: #64748b; font-size: 11px; cursor: pointer;
+    font-family: var(--font-mono); transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--accent); color: #93c5fd; }
+
+  .run-btn {
+    margin-top: 16px; border: none; border-radius: 8px; padding: 12px 28px;
+    color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+    letter-spacing: 1px; font-family: var(--font-mono); transition: all 0.2s;
+    background: var(--accent);
+  }
+  .run-btn:disabled { background: var(--surface2); cursor: not-allowed; opacity: 0.6; }
+  .run-btn:hover:not(:disabled) { background: #2563eb; transform: translateY(-1px); }
+
+  /* PIPELINE STAGES */
+  .stages-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px;
+  }
+  .stage-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 12px; transition: all 0.3s;
+  }
+  .stage-card.running { background: #0a1530; border-color: var(--accent); }
+  .stage-card.done { background: #071510; border-color: var(--green); }
+  .stage-card.error { background: #1a0a0a; border-color: var(--red); }
+  .stage-card.warn { background: #1a1205; border-color: var(--yellow); }
+  .stage-icon { font-size: 18px; margin-bottom: 6px; }
+  .stage-num { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--muted); }
+  .stage-card.running .stage-num { color: #60a5fa; }
+  .stage-card.done .stage-num { color: #4ade80; }
+  .stage-name { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .stage-card.running .stage-name { color: #93c5fd; }
+  .stage-card.done .stage-name { color: #86efac; }
+  .stage-desc { font-size: 10px; color: #1e293b; margin-top: 4px; line-height: 1.4; }
+  .stage-card.running .stage-desc, .stage-card.done .stage-desc { color: #334155; }
+
+  /* METRICS BAR */
+  .metrics-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px;
+  }
+  .metric-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .metric-val { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 4px; }
+  .metric-val.green { color: var(--green); }
+  .metric-val.yellow { color: var(--yellow); }
+  .metric-val.red { color: var(--red); }
+
+  /* RESULT CARDS */
+  .results { display: flex; flex-direction: column; gap: 14px; }
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .result-header {
+    background: #070c18; padding: 12px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  }
+  .result-title { font-size: 11px; font-weight: 700; color: #4ade80; letter-spacing: 2px; }
+  .validation-badge {
+    font-size: 10px; padding: 3px 10px; border-radius: 4px; font-weight: 700; letter-spacing: 1px;
+  }
+  .badge-valid { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+  .badge-repaired { background: #1c1003; color: #f59e0b; border: 1px solid #92400e; }
+  .badge-invalid { background: #1f0a0a; color: #f87171; border: 1px solid #7f1d1d; }
+
+  pre {
+    margin: 0; padding: 18px 20px; font-size: 11px; color: #94a3b8;
+    overflow-x: auto; line-height: 1.7; max-height: 300px; overflow-y: auto;
+    font-family: var(--font-mono);
+  }
+
+  /* VALIDATION PANEL */
+  .validation-panel {
+    background: #08131f; border-top: 1px solid var(--border); padding: 14px 20px;
+  }
+  .v-title { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-bottom: 8px; }
+  .v-list { display: flex; flex-direction: column; gap: 4px; }
+  .v-item { font-size: 11px; display: flex; gap: 8px; }
+  .v-item.issue { color: var(--red); }
+  .v-item.repair { color: var(--yellow); }
+  .v-item.ok { color: var(--green); }
+
+  /* CONSISTENCY CHECK */
+  .consistency-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+  }
+  .check-pill {
+    font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+  }
+  .check-ok { background: #052e16; color: #4ade80; }
+  .check-fail { background: #1f0a0a; color: #f87171; }
+
+  /* COMPLETE BANNER */
+  .complete-banner {
+    background: #071510; border: 1px solid #166534; border-radius: 10px;
+    padding: 14px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .complete-title { color: #4ade80; font-weight: 700; font-size: 13px; letter-spacing: 1px; }
+  .complete-sub { color: #166534; font-size: 11px; margin-top: 2px; }
+
+  /* ERROR */
+  .error-box {
+    background: #1f0a0a; border: 1px solid #7f1d1d; border-radius: 10px;
+    padding: 14px 20px; color: #fca5a5; font-size: 13px; margin-bottom: 18px;
+  }
+
+  /* EVAL TABLE */
+  .eval-section {
+    margin-top: 28px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .eval-header {
+    background: #070c18; padding: 12px 20px; border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 700; color: var(--purple); letter-spacing: 2px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { padding: 10px 14px; text-align: left; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: 600; }
+  td { padding: 8px 14px; border-bottom: 1px solid #0f1823; color: #64748b; }
+  td.pass { color: var(--green); }
+  td.fail { color: var(--red); }
+  td.partial { color: var(--yellow); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; padding: 14px 20px 0; }
+  .tab {
+    font-size: 11px; padding: 6px 14px; border-radius: 6px 6px 0 0; cursor: pointer;
+    border: 1px solid transparent; font-family: var(--font-mono); letter-spacing: 1px;
+    background: transparent; color: var(--muted);
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface2); border-color: var(--border); color: var(--text); }
+  .tab:hover:not(.active) { color: #93c5fd; }
+
+  .spinner { display: inline-block; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 700px) {
+    .stages-grid { grid-template-columns: repeat(2, 1fr); }
+    .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-icon">⚡</div>
+  <div>
+    <div class="logo-title">APPCOMPILER</div>
+    <div class="logo-sub">NATURAL LANGUAGE → VALIDATED EXECUTABLE CONFIG</div>
+  </div>
+  <div class="logo-badge">v2.0 · VALIDATION + REPAIR ENGINE</div>
+</div>
+
+<div class="main">
+  <!-- INPUT -->
+  <div class="input-card">
+    <div class="card-label">PROMPT INPUT</div>
+    <textarea id="promptInput" rows="3" placeholder="Describe the app you want to build..."></textarea>
+    <div class="example-chips">
+      <div class="chip" onclick="setPrompt('Build a CRM with login, contacts, dashboard, and role-based access')">CRM with login + roles</div>
+      <div class="chip" onclick="setPrompt('Build an e-commerce store with products, cart, checkout, and admin panel')">E-commerce + admin</div>
+      <div class="chip" onclick="setPrompt('Build a project management tool with tasks, teams, and deadlines')">Project management</div>
+      <div class="chip" onclick="setPrompt('Build something')">⚠ Vague prompt test</div>
+      <div class="chip" onclick="setPrompt('Build an app with free plan and premium plan but also make everything free and paid')">⚠ Conflicting requirements</div>
+    </div>
+    <button class="run-btn" id="runBtn" onclick="runPipeline()">▶ RUN PIPELINE</button>
+  </div>
+
+  <!-- STAGES -->
+  <div class="stages-grid" id="stagesGrid">
+    <div class="stage-card" id="stage-0">
+      <div class="stage-icon">🔍</div>
+      <div class="stage-num">STAGE 1</div>
+      <div class="stage-name">Intent Extraction</div>
+      <div class="stage-desc">Parse user intent into structured form</div>
+    </div>
+    <div class="stage-card" id="stage-1">
+      <div class="stage-icon">🏗️</div>
+      <div class="stage-num">STAGE 2</div>
+      <div class="stage-name">System Design</div>
+      <div class="stage-desc">Convert intent → app architecture</div>
+    </div>
+    <div class="stage-card" id="stage-2">
+      <div class="stage-icon">⚙️</div>
+      <div class="stage-num">STAGE 3</div>
+      <div class="stage-name">Schema Generation</div>
+      <div class="stage-desc">Generate UI, API, DB, and Auth schemas</div>
+    </div>
+    <div class="stage-card" id="stage-3">
+      <div class="stage-icon">✅</div>
+      <div class="stage-num">STAGE 4</div>
+      <div class="stage-name">Refinement & Validation</div>
+      <div class="stage-desc">Repair + validate cross-layer consistency</div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-bar" id="metricsBar" style="display:none">
+    <div class="metric-box">
+      <div class="metric-label">LATENCY</div>
+      <div class="metric-val" id="m-latency">—</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">STAGES PASSED</div>
+      <div class="metric-val green" id="m-stages">0 / 4</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">REPAIRS MADE</div>
+      <div class="metric-val yellow" id="m-repairs">0</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">STATUS</div>
+      <div class="metric-val" id="m-status">—</div>
+    </div>
+  </div>
+
+  <div id="errorBox" style="display:none" class="error-box"></div>
+  <div id="resultsArea"></div>
+  <div id="evalSection"></div>
+</div>
+
+<script>
+const EXAMPLES = [
+  "Build a CRM with login, contacts, dashboard, and role-based access",
+  "Build an e-commerce store with products, cart, checkout, and admin panel",
+  "Build a project management tool with tasks, teams, and deadlines",
+];
+
+function setPrompt(t) {
+  document.getElementById('promptInput').value = t;
+}
+
+// ─── VALIDATION ENGINE ───────────────────────────────────────────────────────
+
+function validateIntent(obj) {
+  const required = ['app_name','app_type','core_features','user_roles','auth_required','data_entities'];
+  const issues = []; const repairs = [];
+  for (const f of required) {
+    if (obj[f] === undefined || obj[f] === null) {
+      issues.push(`Missing field: ${f}`);
+      // auto-repair defaults
+      if (f === 'app_name') { obj[f] = 'MyApp'; repairs.push(`Set default app_name: "MyApp"`); }
+      if (f === 'app_type') { obj[f] = 'Web Application'; repairs.push(`Set default app_type`); }
+      if (f === 'core_features') { obj[f] = []; repairs.push(`Set empty core_features array`); }
+      if (f === 'user_roles') { obj[f] = ['user']; repairs.push(`Set default user_roles: ["user"]`); }
+      if (f === 'auth_required') { obj[f] = true; repairs.push(`Set default auth_required: true`); }
+      if (f === 'data_entities') { obj[f] = []; repairs.push(`Set empty data_entities array`); }
+    }
+  }
+  if (!Array.isArray(obj.core_features)) {
+    issues.push('core_features must be array');
+    obj.core_features = [String(obj.core_features)];
+    repairs.push('Coerced core_features to array');
+  }
+  if (!obj.assumptions) { obj.assumptions = []; }
+  return { issues, repairs, valid: issues.length === 0 };
+}
+
+function validateDesign(obj, intentCtx) {
+  const issues = []; const repairs = [];
+  if (!Array.isArray(obj.pages)) {
+    issues.push('Missing pages array');
+    obj.pages = [{ name: 'Home', route: '/', access: 'public', components: [] }];
+    repairs.push('Added default Home page');
+  }
+  if (!Array.isArray(obj.entities)) {
+    issues.push('Missing entities array');
+    obj.entities = [];
+    repairs.push('Set empty entities');
+  }
+  if (!Array.isArray(obj.roles)) {
+    issues.push('Missing roles array');
+    obj.roles = (intentCtx?.user_roles || ['user']).map(r => ({ name: r, permissions: ['read'] }));
+    repairs.push('Generated roles from intent');
+  }
+  // cross-check: roles in design must cover roles from intent
+  if (intentCtx?.user_roles) {
+    const designRoleNames = obj.roles.map(r => r.name.toLowerCase());
+    for (const ir of intentCtx.user_roles) {
+      if (!designRoleNames.includes(ir.toLowerCase())) {
+        issues.push(`Role "${ir}" from intent missing in design`);
+        obj.roles.push({ name: ir, permissions: ['read'] });
+        repairs.push(`Added missing role: ${ir}`);
+      }
+    }
+  }
+  return { issues, repairs, valid: issues.length === 0 };
+}
+
+function validateSchema(obj, designCtx) {
+  const issues = []; const repairs = [];
+  const s = obj;
+  if (!s.ui_schema) { issues.push('Missing ui_schema'); s.ui_schema = { pages: [] }; repairs.push('Added empty ui_schema'); }
+  if (!s.api_schema) { issues.push('Missing api_schema'); s.api_schema = { endpoints: [] }; repairs.push('Added empty api_schema'); }
+  if (!s.db_schema) { issues.push('Missing db_schema'); s.db_schema = { tables: [] }; repairs.push('Added empty db_schema'); }
+  if (!s.auth_schema) { issues.push('Missing auth_schema'); s.auth_schema = { strategy: 'jwt', roles: [], rules: [] }; repairs.push('Added default auth_schema'); }
+
+  // cross-layer: every DB table should have at least one API endpoint
+  if (s.db_schema?.tables && s.api_schema?.endpoints) {
+    const endpointPaths = s.api_schema.endpoints.map(e => e.path?.toLowerCase() || '');
+    for (const table of s.db_schema.tables) {
+      const hasEndpoint = endpointPaths.some(p => p.includes(table.name?.toLowerCase()));
+      if (!hasEndpoint) {
+        issues.push(`DB table "${table.name}" has no corresponding API endpoint`);
+        s.api_schema.endpoints.push({ method: 'GET', path: `/api/${table.name}`, auth: true, body: {}, response: { data: [] } });
+        repairs.push(`Auto-generated GET /api/${table.name} endpoint`);
+      }
+    }
+  }
+
+  // check auth covers all protected pages
+  if (designCtx?.pages && s.auth_schema) {
+    const privatePages = designCtx.pages.filter(p => p.access !== 'public');
+    if (privatePages.length > 0 && (!s.auth_schema.rules || s.auth_schema.rules.length === 0)) {
+      issues.push('Protected pages exist but no auth rules defined');
+      s.auth_schema.rules = privatePages.map(p => ({ role: 'user', resource: p.route || p.name, actions: ['read'] }));
+      repairs.push('Generated auth rules for protected pages');
+    }
+  }
+
+  return { issues, repairs, valid: issues.length === 0 };
+}
+
+function validateRefinement(obj) {
+  const issues = []; const repairs = [];
+  if (!obj.validation) { issues.push('Missing validation block'); obj.validation = { is_valid: true, issues_found: [], repairs_made: [] }; repairs.push('Added empty validation'); }
+  if (!obj.final_config) { issues.push('Missing final_config'); obj.final_config = { ready_for_execution: true, estimated_complexity: 'medium', missing_specs: [], recommendations: [] }; repairs.push('Added default final_config'); }
+  if (!obj.consistency_check) { obj.consistency_check = { ui_api_match: true, api_db_match: true, auth_coverage: true }; repairs.push('Added consistency_check defaults'); }
+  return { issues, repairs, valid: issues.length === 0 };
+}
+
+// ─── API CALL ────────────────────────────────────────────────────────────────
+
+const SYSTEM_PROMPT = `You are a compiler for software generation. Convert natural language into structured JSON. 
+Respond ONLY with valid JSON — no markdown, no backticks, no explanation. 
+If the prompt is vague or conflicting, document your assumptions in the output. 
+Always include all required fields even if values must be inferred.`;
+
+async function callClaude(userMsg, retries = 2) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: [{ role: 'user', content: userMsg }]
+        })
+      });
+      const data = await res.json();
+      const text = data.content?.[0]?.text || '';
+      const clean = text.replace(/```json|```/g, '').trim();
+      return JSON.parse(clean);
+    } catch (e) {
+      if (attempt === retries) throw new Error(`Failed after ${retries + 1} attempts: ${e.message}`);
+      await new Promise(r => setTimeout(r, 800));
+    }
+  }
+}
+
+// ─── STAGE PROMPTS ───────────────────────────────────────────────────────────
+
+function stagePrompt(stage, prompt, ctx) {
+  const base = `User prompt: "${prompt}"`;
+  if (stage === 'intent') return `STAGE 1 - INTENT EXTRACTION
+${base}
+If prompt is vague, make reasonable assumptions and list them.
+Return JSON:
+{"stage":"intent_extraction","app_name":"string","app_type":"string","core_features":["..."],"user_roles":["..."],"auth_required":true,"data_entities":["..."],"assumptions":["..."]}`;
+
+  if (stage === 'design') return `STAGE 2 - SYSTEM DESIGN
+${base}
+Intent: ${JSON.stringify(ctx.intent)}
+Return JSON:
+{"stage":"system_design","pages":[{"name":"string","route":"string","access":"public|private","components":["..."]}],"entities":[{"name":"string","fields":[{"name":"string","type":"string"}],"relations":["..."]}],"roles":[{"name":"string","permissions":["..."]}],"flows":["..."]}`;
+
+  if (stage === 'schema') return `STAGE 3 - SCHEMA GENERATION
+${base}
+System design: ${JSON.stringify(ctx.design)}
+Return JSON with keys: stage, ui_schema, api_schema, db_schema, auth_schema.
+ui_schema: {"pages":[{"name":"","components":[{"type":"","props":{}}]}]}
+api_schema: {"endpoints":[{"method":"GET","path":"/api/x","auth":true,"body":{},"response":{}}]}
+db_schema: {"tables":[{"name":"","columns":[{"name":"","type":"","nullable":false}],"indexes":[""]}]}
+auth_schema: {"strategy":"jwt","roles":["..."],"rules":[{"role":"","resource":"","actions":[""]}]}`;
+
+  if (stage === 'refinement') return `STAGE 4 - REFINEMENT & VALIDATION
+${base}
+All stages: ${JSON.stringify(ctx)}
+Validate consistency. Check: API fields match DB schema, UI fields map to API, auth covers all private pages.
+Return JSON:
+{"stage":"refinement","validation":{"is_valid":true,"issues_found":[],"repairs_made":[]},"consistency_check":{"ui_api_match":true,"api_db_match":true,"auth_coverage":true},"final_config":{"ready_for_execution":true,"estimated_complexity":"low|medium|high","missing_specs":[],"recommendations":[]}}`;
+}
+
+// ─── UI HELPERS ──────────────────────────────────────────────────────────────
+
+function setStage(i, cls) {
+  const icons = ['🔍','🏗️','⚙️','✅'];
+  const runIcons = ['⏳','⏳','⏳','⏳'];
+  const el = document.getElementById(`stage-${i}`);
+  el.className = `stage-card ${cls}`;
+  el.querySelector('.stage-icon').textContent = cls === 'running' ? runIcons[i] : cls === 'done' ? '✅' : cls === 'error' ? '❌' : icons[i];
+  if (cls === 'done') el.querySelector('.stage-num').style.color = '#4ade80';
+  if (cls === 'running') el.querySelector('.stage-num').style.color = '#60a5fa';
+}
+
+function renderValidation(v, label) {
+  if (!v || (v.issues.length === 0 && v.repairs.length === 0)) return '';
+  let html = `<div class="validation-panel"><div class="v-title">${label}</div><div class="v-list">`;
+  for (const i of v.issues) html += `<div class="v-item issue">✗ ${i}</div>`;
+  for (const r of v.repairs) html += `<div class="v-item repair">⚡ REPAIRED: ${r}</div>`;
+  if (v.issues.length === 0) html += `<div class="v-item ok">✓ All checks passed</div>`;
+  html += `</div></div>`;
+  return html;
+}
+
+function badgeFor(v) {
+  if (!v) return '';
+  if (v.repairs.length > 0) return `<span class="validation-badge badge-repaired">⚡ REPAIRED</span>`;
+  if (v.valid) return `<span class="validation-badge badge-valid">✓ VALID</span>`;
+  return `<span class="validation-badge badge-invalid">✗ INVALID</span>`;
+}
+
+// ─── MAIN PIPELINE ───────────────────────────────────────────────────────────
+
+let startTime;
+
+async function runPipeline() {
+  const prompt = document.getElementById('promptInput').value.trim();
+  if (!prompt) return;
+
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('runBtn').textContent = '⏳ RUNNING PIPELINE...';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('resultsArea').innerHTML = '';
+  document.getElementById('evalSection').innerHTML = '';
+  document.getElementById('metricsBar').style.display = 'grid';
+  for (let i = 0; i < 4; i++) setStage(i, '');
+
+  startTime = Date.now();
+  let stagesPassed = 0; let totalRepairs = 0;
+  const ctx = {};
+  const validations = {};
+  const stageKeys = ['intent','design','schema','refinement'];
+  const stageValidators = [validateIntent, validateDesign, validateSchema, validateRefinement];
+
+  try {
+    for (let i = 0; i < 4; i++) {
+      setStage(i, 'running');
+      updateMetrics(stagesPassed, totalRepairs, 'RUNNING');
+
+      let result;
+      try {
+        result = await callClaude(stagePrompt(stageKeys[i], prompt, ctx), 2);
+      } catch(e) {
+        setStage(i, 'error');
+        throw new Error(`Stage ${i+1} failed: ${e.message}`);
+      }
+
+      // Validate + repair
+      const ctxArg = i === 1 ? ctx.intent : i === 2 ? ctx.design : null;
+      const v = stageValidators[i](result, ctxArg);
+      validations[stageKeys[i]] = v;
+      totalRepairs += v.repairs.length;
+
+      ctx[stageKeys[i]] = result;
+      stagesPassed++;
+      setStage(i, v.valid && v.repairs.length === 0 ? 'done' : v.repairs.length > 0 ? 'done' : 'error');
+      updateMetrics(stagesPassed, totalRepairs, 'RUNNING');
+      renderStageResult(i, stageKeys[i], result, v);
+    }
+
+    // Final consistency check from refinement
+    const r = ctx.refinement;
+    const cc = r?.consistency_check || {};
+    renderCompleteBanner(stagesPassed, totalRepairs, cc, (Date.now() - startTime));
+    updateMetrics(stagesPassed, totalRepairs, 'READY ✓');
+
+  } catch(e) {
+    document.getElementById('errorBox').style.display = 'block';
+    document.getElementById('errorBox').textContent = '⚠️ ' + e.message;
+    updateMetrics(stagesPassed, totalRepairs, 'FAILED');
+  } finally {
+    document.getElementById('runBtn').disabled = false;
+    document.getElementById('runBtn').textContent = '▶ RUN PIPELINE';
+    document.getElementById('m-latency').textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+  }
+}
+
+function updateMetrics(stages, repairs, status) {
+  document.getElementById('m-stages').textContent = `${stages} / 4`;
+  document.getElementById('m-repairs').textContent = repairs;
+  document.getElementById('m-status').textContent = status;
+  document.getElementById('m-status').className = `metric-val ${status === 'READY ✓' ? 'green' : status === 'FAILED' ? 'red' : 'yellow'}`;
+}
+
+function renderStageResult(i, key, data, v) {
+  const labels = ['STAGE 1 · INTENT EXTRACTION','STAGE 2 · SYSTEM DESIGN','STAGE 3 · SCHEMA GENERATION','STAGE 4 · REFINEMENT & VALIDATION'];
+  const icons = ['🔍','🏗️','⚙️','✅'];
+  const area = document.getElementById('resultsArea');
+  const card = document.createElement('div');
+  card.className = 'result-card';
+  card.style.marginBottom = '12px';
+  card.innerHTML = `
+    <div class="result-header">
+      <span style="font-size:16px">${icons[i]}</span>
+      <span class="result-title">${labels[i]}</span>
+      ${badgeFor(v)}
+    </div>
+    <pre>${JSON.stringify(data, null, 2)}</pre>
+    ${renderValidation(v, 'VALIDATION REPORT')}
+  `;
+  area.appendChild(card);
+}
+
+function renderCompleteBanner(stages, repairs, cc, ms) {
+  const area = document.getElementById('resultsArea');
+  const banner = document.createElement('div');
+  banner.className = 'complete-banner';
+  banner.style.marginBottom = '14px';
+  const ccChecks = [
+    { label: 'UI ↔ API', ok: cc.ui_api_match !== false },
+    { label: 'API ↔ DB', ok: cc.api_db_match !== false },
+    { label: 'AUTH COVERAGE', ok: cc.auth_coverage !== false },
+  ];
+  const ccHtml = ccChecks.map(c =>
+    `<span class="check-pill ${c.ok ? 'check-ok' : 'check-fail'}">${c.ok ? '✓' : '✗'} ${c.label}</span>`
+  ).join('');
+  banner.innerHTML = `
+    <span style="font-size:22px">✅</span>
+    <div>
+      <div class="complete-title">PIPELINE COMPLETE · ${stages}/4 STAGES · ${repairs} REPAIRS · ${(ms/1000).toFixed(1)}s</div>
+      <div class="consistency-row" style="margin-top:8px">${ccHtml}</div>
+    </div>
+  `;
+  area.insertBefore(banner, area.firstChild);
+}
+</script>
+</body>
+</html>
